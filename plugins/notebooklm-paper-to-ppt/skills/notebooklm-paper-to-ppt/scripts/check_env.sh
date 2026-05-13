@@ -4,6 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MIN_NLM_VERSION="0.3.5"
 report_missing=0
+NOTES_PYTHON="${NOTEBOOKLM_PPT_PYTHON:-python3}"
 
 check_cmd() {
   local cmd="$1"
@@ -13,6 +14,38 @@ check_cmd() {
     echo "[ERR] $cmd not found"
     report_missing=1
   fi
+}
+
+python_has_module() {
+  local python_bin="$1"
+  local module="$2"
+  "$python_bin" - "$module" <<'PY' >/dev/null 2>&1
+import importlib.util
+import sys
+raise SystemExit(0 if importlib.util.find_spec(sys.argv[1]) else 1)
+PY
+}
+
+select_notes_python() {
+  local codex_python="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+
+  if python_has_module "$NOTES_PYTHON" pypdf; then
+    echo "[OK] notes Python found: $NOTES_PYTHON"
+    echo "[OK] pypdf available for PDF notes postprocessing"
+    return
+  fi
+
+  if [ -z "${NOTEBOOKLM_PPT_PYTHON:-}" ] && [ -x "$codex_python" ] && python_has_module "$codex_python" pypdf; then
+    NOTES_PYTHON="$codex_python"
+    echo "[OK] notes Python found: $NOTES_PYTHON"
+    echo "[OK] pypdf available for PDF notes postprocessing"
+    return
+  fi
+
+  echo "[ERR] pypdf is not available in the Python used for notes postprocessing: $NOTES_PYTHON"
+  echo "Install it with: $NOTES_PYTHON -m pip install pypdf"
+  echo "Or set NOTEBOOKLM_PPT_PYTHON to a Python that already has pypdf."
+  exit 1
 }
 
 extract_semver() {
@@ -48,7 +81,7 @@ PY
 echo "== basic commands =="
 check_cmd uv
 check_cmd python3
-check_cmd claude
+check_cmd codex
 check_cmd nlm
 check_cmd notebooklm-mcp
 
@@ -103,29 +136,30 @@ fi
 
 echo
 echo "== PPTX postprocess helpers =="
+select_notes_python
 if [ -f "$SCRIPT_DIR/export_pptx_slide_images.py" ]; then
-  python3 "$SCRIPT_DIR/export_pptx_slide_images.py" --help >/dev/null
+  "$NOTES_PYTHON" "$SCRIPT_DIR/export_pptx_slide_images.py" --help >/dev/null
   echo "[OK] export_pptx_slide_images.py is present and runnable"
 else
   echo "[WARN] export_pptx_slide_images.py is missing"
   exit 1
 fi
 if [ -f "$SCRIPT_DIR/inject_pptx_speaker_notes.py" ]; then
-  python3 "$SCRIPT_DIR/inject_pptx_speaker_notes.py" --help >/dev/null
+  "$NOTES_PYTHON" "$SCRIPT_DIR/inject_pptx_speaker_notes.py" --help >/dev/null
   echo "[OK] inject_pptx_speaker_notes.py is present and runnable"
 else
   echo "[WARN] inject_pptx_speaker_notes.py is missing"
   exit 1
 fi
 if [ -f "$SCRIPT_DIR/postprocess_downloaded_pptx.py" ]; then
-  python3 "$SCRIPT_DIR/postprocess_downloaded_pptx.py" --help >/dev/null
+  "$NOTES_PYTHON" "$SCRIPT_DIR/postprocess_downloaded_pptx.py" --help >/dev/null
   echo "[OK] postprocess_downloaded_pptx.py is present and runnable"
 else
   echo "[WARN] postprocess_downloaded_pptx.py is missing"
   exit 1
 fi
 if [ -f "$SCRIPT_DIR/fetch_web_source.py" ]; then
-  python3 "$SCRIPT_DIR/fetch_web_source.py" --help >/dev/null
+  "$NOTES_PYTHON" "$SCRIPT_DIR/fetch_web_source.py" --help >/dev/null
   echo "[OK] fetch_web_source.py is present and runnable"
 else
   echo "[WARN] fetch_web_source.py is missing"
@@ -133,22 +167,16 @@ else
 fi
 
 echo
-echo "== Claude Code MCP visibility =="
-set +e
-mcp_out="$(claude mcp list 2>&1)"
-mcp_status=$?
-set -e
-printf '%s\n' "$mcp_out"
-if [ "$mcp_status" -ne 0 ]; then
-  echo "[WARN] 'claude mcp list' returned non-zero."
-  exit "$mcp_status"
-fi
-if printf '%s' "$mcp_out" | grep -Ei 'notebooklm|notebooklm-mcp' >/dev/null 2>&1; then
-  echo "[OK] NotebookLM MCP appears in Claude Code"
+echo "== Codex plugin MCP declaration =="
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+MCP_CONFIG="$PLUGIN_ROOT/.mcp.json"
+if [ -f "$MCP_CONFIG" ]; then
+  python3 -m json.tool "$MCP_CONFIG" >/dev/null
+  echo "[OK] plugin .mcp.json is present and valid JSON"
 else
-  echo "[WARN] NotebookLM MCP server not found in Claude Code output"
+  echo "[WARN] plugin .mcp.json is missing: $MCP_CONFIG"
   exit 1
 fi
 
 echo
-echo "[OK] Claude Code environment looks ready."
+echo "[OK] Codex plugin environment looks ready."

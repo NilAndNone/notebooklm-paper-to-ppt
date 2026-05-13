@@ -1,0 +1,20 @@
+{
+  "name": "notebooklm-paper-to-ppt",
+  "interface": {
+    "displayName": "NotebookLM Paper to PPT"
+  },
+  "plugins": [
+    {
+      "name": "notebooklm-paper-to-ppt",
+      "source": {
+        "source": "local",
+        "path": "./plugins/notebooklm-paper-to-ppt"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

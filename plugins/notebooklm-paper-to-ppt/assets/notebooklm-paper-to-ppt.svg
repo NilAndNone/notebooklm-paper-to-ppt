@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="NotebookLM Paper to PPT">
+  <rect width="128" height="128" rx="24" fill="#2563EB"/>
+  <path d="M31 24h43l23 23v57H31z" fill="#FFFFFF"/>
+  <path d="M74 24v24h23z" fill="#BFDBFE"/>
+  <rect x="43" y="61" width="42" height="7" rx="3.5" fill="#2563EB"/>
+  <rect x="43" y="76" width="30" height="7" rx="3.5" fill="#2563EB"/>
+  <rect x="43" y="91" width="35" height="7" rx="3.5" fill="#2563EB"/>
+</svg>

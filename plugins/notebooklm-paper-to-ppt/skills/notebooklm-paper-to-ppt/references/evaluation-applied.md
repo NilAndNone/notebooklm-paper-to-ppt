@@ -1,6 +1,6 @@
-# Suggestions from the uploaded review and how this Claude pack applies them
+# Suggestions from the uploaded review and how this Codex plugin applies them
 
-The uploaded review called out several concrete improvements. This Claude pack keeps them and changes the post-download path from QA to speaker-notes generation.
+The uploaded review called out several concrete improvements. This Codex plugin keeps them and changes the post-download path from QA to speaker-notes generation.
 
 ## 1) Add error recovery to the skill instructions
 
@@ -12,8 +12,9 @@ Applied in this pack:
   - retry source ingestion once
   - if the retry still fails, stop and report the exact failing command or tool output
 - artifact polling now has an explicit timeout path:
-  - poll every 60 seconds
-  - default timeout 900 seconds
+  - poll every 120 seconds
+  - default timeout 1800 seconds
+  - treat the first 15 minutes as normal NotebookLM generation time
   - on timeout, run one final `studio status`
   - report the last status instead of pretending success
 
@@ -76,12 +77,13 @@ Applied in this pack:
 - project-level and user-level install scripts no longer do blind `rm -rf`
 - if the destination already exists, the installer moves it to a timestamped backup first
 
-## 8) Keep the Claude Code subagent field explicit
+## 8) Remove Claude Code-only frontmatter
 
 Applied in this pack:
 
-- current Claude Code docs do support an `agent` frontmatter field for `context: fork` skills
-- the pack keeps `agent: general-purpose` explicitly because it matches this workflow and improves readability
+- the Codex plugin skill keeps only the common `name` and `description` frontmatter fields
+- the old Claude Code-only `context` and `agent` fields are not carried into the plugin
+- the workflow remains side-effectful, so the skill still requires a preflight summary before uploads, downloads, or file writes
 
 ## 9) Default deck generation does not inject a style file
 

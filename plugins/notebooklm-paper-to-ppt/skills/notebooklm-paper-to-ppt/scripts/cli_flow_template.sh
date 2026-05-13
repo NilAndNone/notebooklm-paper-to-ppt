@@ -14,8 +14,8 @@ Options:
   --language <code>         Deck language as BCP-47, e.g. zh-CN
   --deck-format <name>      detailed|presenter (or detailed_deck|presenter_slides)
   --length <name>           short|default
-  --timeout <sec>           Poll timeout for slide generation (default: 900)
-  --interval <sec>          Poll interval seconds (default: 60)
+  --timeout <sec>           Poll timeout for slide generation (default: 1800)
+  --interval <sec>          Poll interval seconds (default: 120)
   --query-timeout <sec>     Grounding query timeout seconds (default: 120)
   --non-interactive         Never prompt; fail instead of hanging
   --skip-grounding-query    Skip the readiness sanity-check query
@@ -234,8 +234,8 @@ SLIDE_FORMAT="${NLM_SLIDES_FORMAT:-detailed_deck}"
 SLIDE_LENGTH="${NLM_SLIDES_LENGTH:-default}"
 NON_INTERACTIVE=0
 SKIP_GROUNDING_QUERY=0
-POLL_TIMEOUT_SEC="${NLM_POLL_TIMEOUT_SEC:-900}"
-POLL_INTERVAL_SEC="${NLM_POLL_INTERVAL_SEC:-60}"
+POLL_TIMEOUT_SEC="${NLM_POLL_TIMEOUT_SEC:-1800}"
+POLL_INTERVAL_SEC="${NLM_POLL_INTERVAL_SEC:-120}"
 QUERY_TIMEOUT_SEC="${NLM_QUERY_TIMEOUT_SEC:-120}"
 
 while [ "$#" -gt 0 ]; do
@@ -475,4 +475,4 @@ echo "Deck length       : $SLIDE_LENGTH"
 echo "Downloaded deck   : $OUTPUT"
 echo "Postprocess step  : python3 \"$SCRIPT_DIR/postprocess_downloaded_pptx.py\" prepare-context --input \"$OUTPUT\" --source-pdf <paper.pdf>"
 echo
-echo "This CLI template only downloads the PPTX. The Claude skill performs source-aware notes generation separately."
+echo "This CLI template only downloads the PPTX. The Codex plugin skill performs source-aware notes generation separately."

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "notebooklm": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "notebooklm-mcp-cli",
+        "notebooklm-mcp"
+      ],
+      "env": {
+        "NOTEBOOKLM_HL": "en"
+      }
+    }
+  }
+}

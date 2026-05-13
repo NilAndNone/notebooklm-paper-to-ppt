@@ -1,18 +1,15 @@
 ---
 name: notebooklm-paper-to-ppt
 description: Create a NotebookLM-generated slide deck from a local PDF or a crawlable single-page web URL, download the raw deck as PowerPoint (.pptx), and optionally build source-aware detailed speaker notes from the raw deck plus the original source material. Use when the user mentions NotebookLM slides, paper-to-PPT, generating a presentation from a document or webpage via NotebookLM, or adding source-aware notes onto an existing NotebookLM raw deck. Not for locally generated slides.
-disable-model-invocation: true
-context: fork
-agent: general-purpose
 ---
 
 Create a NotebookLM-authored slide deck and, when requested, deliver a final `.pptx` with source-aware detailed speaker notes in PowerPoint speaker-notes fields.
 
-This skill is manual-only on purpose. It uploads sources, triggers background generation, downloads files, and may perform a second pass over the downloaded deck. Do not silently replace NotebookLM with a local slide generator.
+This Codex plugin skill uploads sources, triggers background generation, downloads files, and may perform a second pass over the downloaded deck. Do not silently replace NotebookLM with a local slide generator.
 
 ## Argument contract
 
-Use `$ARGUMENTS` plus the user’s request to resolve these canonical keys. Prefer explicit `key=value` parsing, but still understand clear natural-language equivalents.
+Use the user's request to resolve these canonical keys. Prefer explicit `key=value` parsing, but still understand clear natural-language equivalents.
 
 - `mode=full|deck-only|notes-only`
 - `source=<pdf-path-or-http-url>`
@@ -152,8 +149,9 @@ If `source_url` is used in a notes flow, also mention that it will be crawled in
      - pass `--format detailed_deck|presenter_slides`
      - pass `--length short|default`
 7. Poll for completion.
-   - poll interval: 60 seconds
-   - timeout: 900 seconds
+   - poll interval: 120 seconds
+   - timeout: 1800 seconds
+   - treat the first 15 minutes as normal generation time, not as an abnormal delay
 8. Download the deck to `<output>.raw.pptx`.
 9. Build notes inputs:
    - if the source is a local PDF:
@@ -279,7 +277,7 @@ For `full`, also return:
 - heuristic notes JSON path
 - preview path
 - slide-images directory
-- Claude prompt path
+- notes prompt path
 - source full text path
 - `notes_status`
 - `notes_artifacts`
@@ -315,6 +313,7 @@ For `notes-only`, return:
 - Do not claim official Google slide-deck API support when the actual workflow used the community CLI or MCP bridge.
 - Be explicit when the result depends on community-tool version drift or MCP schema drift.
 - Do not inject `assets/styles/Artifact_Deck.md` unless the user explicitly asks for that file or another style file.
+- Do not report `full` as complete after only downloading the raw deck. `full` is complete only after speaker notes are validated and applied to the final `.pptx`.
 - Do not let `deck-only` silently fall through into notes generation.
 - Do not let `notes-only` silently create or download a new deck.
 - Do not treat `source_url` crawling as multi-page crawling.
@@ -327,6 +326,7 @@ Use these files when needed:
 - `references/notes-checklist.md`
 - `references/mcp-parameter-notes.md`
 - `references/evaluation-applied.md`
+- `references/sources.md`
 - `assets/styles/Artifact_Deck.md` (explicit opt-in only)
 - `scripts/check_env.sh`
 - `scripts/cli_flow_template.sh`

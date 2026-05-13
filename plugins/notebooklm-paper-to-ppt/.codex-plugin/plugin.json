@@ -1,0 +1,45 @@
+{
+  "name": "notebooklm-paper-to-ppt",
+  "version": "1.0.0",
+  "description": "Create NotebookLM-generated PowerPoint decks from papers or single-page web sources, with optional source-aware speaker notes.",
+  "author": {
+    "name": "NilAndNone",
+    "url": "https://github.com/NilAndNone"
+  },
+  "homepage": "https://github.com/NilAndNone/notebooklm-paper-to-ppt",
+  "repository": "https://github.com/NilAndNone/notebooklm-paper-to-ppt",
+  "license": "Apache-2.0",
+  "keywords": [
+    "notebooklm",
+    "pptx",
+    "slides",
+    "paper",
+    "speaker-notes"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "NotebookLM Paper to PPT",
+    "shortDescription": "Turn papers or webpages into NotebookLM PPTX decks",
+    "longDescription": "Create NotebookLM-authored slide decks from a local PDF or crawlable single-page web source, download the raw PowerPoint deck, and optionally add source-aware detailed speaker notes.",
+    "developerName": "NilAndNone",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/NilAndNone/notebooklm-paper-to-ppt",
+    "privacyPolicyURL": "https://github.com/NilAndNone/notebooklm-paper-to-ppt",
+    "termsOfServiceURL": "https://github.com/NilAndNone/notebooklm-paper-to-ppt/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Create a NotebookLM deck from this paper",
+      "Generate a PPTX with notes from this URL",
+      "Add speaker notes to this raw NotebookLM deck"
+    ],
+    "brandColor": "#2563EB",
+    "composerIcon": "./assets/notebooklm-paper-to-ppt.svg",
+    "logo": "./assets/notebooklm-paper-to-ppt.svg",
+    "screenshots": []
+  }
+}

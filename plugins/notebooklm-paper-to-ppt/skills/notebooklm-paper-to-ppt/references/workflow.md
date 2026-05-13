@@ -31,7 +31,7 @@ Do not report `full` success until all of these are true:
 5. The raw `.pptx` file exists at the promised `<output>.raw.pptx` path
 6. A `<output>.notes-artifacts/` directory exists
 7. `<output>.notes-artifacts/context.json`, `notes.heuristic.json`, `tmp/claude_notes_input.json`, `tmp/claude_notes_prompt.md`, and `slide-images/manifest.json` were created
-8. Claude generated a valid `<output>.notes-artifacts/notes.json`
+8. Codex generated a valid `<output>.notes-artifacts/notes.json`
 9. The final `.pptx` file exists at the promised `<output>.pptx` path
 10. The response includes `notes_status`, `notes_artifacts`, and `notes_summary`
 
@@ -45,6 +45,7 @@ Default operational policy:
 
 - source add: retry once after checking auth
 - grounding query timeout: 120 seconds
-- studio poll interval: 60 seconds
-- studio poll timeout: 900 seconds (15 minutes)
+- studio poll interval: 120 seconds
+- studio poll timeout: 1800 seconds (30 minutes)
+- treat the first 15 minutes as normal NotebookLM generation time
 - on timeout: report the last known artifact status and stop
